@@ -35,17 +35,44 @@ public class FileSimilarity {
             t.join();
         }
 
-        // Compare each pair of files
-        for (int i = 0; i < args.length; i++) {
-            for (int j = i + 1; j < args.length; j++) {
-                String file1 = args[i];
-                String file2 = args[j];
-                List<Long> fingerprint1 = fileFingerprints.get(file1);
-                List<Long> fingerprint2 = fileFingerprints.get(file2);
-                float similarityScore = similarity(fingerprint1, fingerprint2);
-                System.out.println("Similarity between " + file1 + " and " + file2 + ": " + (similarityScore * 100) + "%");
+        ArrayList<Thread> threadsSimilarity = new ArrayList<Thread>();
+
+        ArrayList<Pair> pares = new ArrayList<Pair>();
+        for (int i = 0; i < args.length-1; i++) {
+            for (int j = i+1; j < args.length; j++) {
+                Pair p = new Pair(i, j);
+                pares.add(p);
             }
         }
+
+        int nThreads;
+        if (args.length % 2 == 0) {
+            nThreads = args.length+1;
+        } else {
+            nThreads = args.length;
+        }
+
+        // Compare each pair of files
+        for (int i = 0; i < nThreads; i++) {
+            int nPares = pares.size() / nThreads;
+            Pair[] paresThread = new Pair[nPares]; 
+            for (int j = 0; j < nPares; j++) {
+                paresThread[j] = pares.get(i*nPares+j);
+            }
+
+            WorkSimilarity w = new WorkSimilarity(args, paresThread, fileFingerprints);
+            Thread t = new Thread(w);
+            threadsSimilarity.add(t);
+        }
+
+        for (Thread t : threadsSimilarity) {
+            t.start();
+        }
+
+        for (Thread t : threadsSimilarity) {
+            t.join();
+        }
+
         // Printing totalSum
         System.out.println("Total sum: " + totalSum);
     }
@@ -117,3 +144,43 @@ class Work implements Runnable {
     }
 }
 
+class WorkSimilarity implements Runnable {
+    String[] args;
+    Pair[] pares;
+    Map<String, List<Long>> fileFingerprints;
+
+
+    
+
+    public WorkSimilarity(String[] args, Pair[] pares, Map<String, List<Long>> fileFingerprints) {
+        this.args = args;
+        this.pares = pares;
+        this.fileFingerprints = fileFingerprints;
+    }
+
+
+
+    @Override
+    public void run() {
+        for (Pair par : pares) {
+            int i = par.i;
+            int j = par.j;
+            String file1 = args[i];
+            String file2 = args[j];
+            List<Long> fingerprint1 = fileFingerprints.get(file1);
+            List<Long> fingerprint2 = fileFingerprints.get(file2);
+            float similarityScore = FileSimilarity.similarity(fingerprint1, fingerprint2);
+            System.out.println("Similarity between " + file1 + " and " + file2 + ": " + (similarityScore * 100) + "%");
+        }
+    }
+}
+
+class Pair {
+    public int i;
+    public int j;
+
+    public Pair(int i, int j) {
+        this.i = i;
+        this.j = j;
+    }
+}
