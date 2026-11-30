@@ -1,10 +1,13 @@
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.*;
 
 public class FileSimilarity {
 
     // Total sum of all files
     static long totalSum = 0;
+    static Semaphore mutex = new Semaphore(1);
+    static Semaphore multiplex;
 
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
@@ -12,13 +15,24 @@ public class FileSimilarity {
             System.exit(1);
         }
 
+        multiplex = new Semaphore((int)args.length/2);
+
         // Create a map to store the fingerprint for each file
         Map<String, List<Long>> fileFingerprints = new HashMap<>();
-
+        ArrayList<Thread> threads = new ArrayList<Thread>();
         // Calculate the fingerprint for each file
         for (String path : args) {
-            List<Long> fingerprint = fileSum(path);
-            fileFingerprints.put(path, fingerprint);
+            Work w = new Work(path, fileFingerprints, multiplex);
+            Thread t = new Thread(w);
+            threads.add(t);
+        }
+
+        for (Thread t : threads) {
+            t.start();
+        }
+
+        for (Thread t : threads) {
+            t.join();
         }
 
         // Compare each pair of files
@@ -32,12 +46,11 @@ public class FileSimilarity {
                 System.out.println("Similarity between " + file1 + " and " + file2 + ": " + (similarityScore * 100) + "%");
             }
         }
-
         // Printing totalSum
         System.out.println("Total sum: " + totalSum);
     }
 
-    private static List<Long> fileSum(String filePath) throws Exception {
+    public static List<Long> fileSum(String filePath) throws Exception {
 	Thread.sleep(1000); // emulating an additional delay of 1 second
         File file = new File(filePath);
         List<Long> chunks = new ArrayList<>();
@@ -47,7 +60,9 @@ public class FileSimilarity {
             while ((bytesRead = inputStream.read(buffer)) != -1) {
                 long sum = sum(buffer, bytesRead);
                 chunks.add(sum);
+                mutex.acquire();
                 totalSum += sum;
+                mutex.release();
             }
         }
         return chunks;
@@ -61,7 +76,7 @@ public class FileSimilarity {
         return sum;
     }
 
-    private static float similarity(List<Long> base, List<Long> target) {
+    static float similarity(List<Long> base, List<Long> target) {
         int counter = 0;
         List<Long> targetCopy = new ArrayList<>(target);
 
@@ -75,3 +90,30 @@ public class FileSimilarity {
         return (float) counter / base.size();
     }
 }
+
+class Work implements Runnable {
+    String path;
+    Map<String, List<Long>> fileFingerprints;
+    Semaphore multiplex;
+
+    public Work(String path, Map<String, List<Long>> fileFingerprints, Semaphore multiplex) {
+        this.path = path;
+        this.fileFingerprints = fileFingerprints;
+        this.multiplex = multiplex;
+    }
+
+
+    @Override
+    public void run() {
+        try {
+            multiplex.acquire();
+            List<Long> fingerprint = FileSimilarity.fileSum(path);
+            multiplex.release();
+            fileFingerprints.put(path, fingerprint);
+        } catch (Exception e) {
+            System.err.println("erro no cálculo da fingerprint para file " + path);
+        }
+        
+    }
+}
+
