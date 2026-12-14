@@ -1,4 +1,4 @@
-class Consumer {
+class Consumer implements Runnable{
     private final Buffer buffer;
     private final int sleepTime;
     private final int id;
@@ -7,6 +7,11 @@ class Consumer {
         this.id = id;
         this.buffer = buffer;
         this.sleepTime = sleepTime;
+    }
+
+    @Override
+    public void run() {
+        process();
     }
     
     public void process() {
