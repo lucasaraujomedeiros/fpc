@@ -15,12 +15,30 @@ public class Main {
         
         for (int i = 1; i <= numProducers; i++) {
             Producer producer = new Producer(i, buffer, maxItemsPerProducer, producingTime);
-            producer.produce();
+            Thread thread = new Thread(producer);
+            thread.start();
+
         }
         
         for (int i = 1; i <= numConsumers; i++) {
             Consumer consumer = new Consumer(i, buffer, consumingTime);
-            consumer.process();
+            Thread thread = new Thread(consumer);
+            thread.start();
         }
+
+        
     }
 }
+/*
+
+class WorkProduce implements Runnable {
+    public WorkProduce() {
+        
+}
+}
+
+class WorkConsume implements Runnable {
+    public WorkConsume()
+}
+
+*/

@@ -1,4 +1,4 @@
-class Producer {
+class Producer implements Runnable {
     private final Buffer buffer;
     private final int maxItems;
     private final int sleepTime;
@@ -11,6 +11,11 @@ class Producer {
         this.sleepTime = sleepTime;
     }
     
+    @Override
+    public void run() {
+        produce();
+    }
+
     public void produce() {
         try {
             
