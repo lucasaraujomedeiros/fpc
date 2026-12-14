@@ -29,16 +29,3 @@ public class Main {
         
     }
 }
-/*
-
-class WorkProduce implements Runnable {
-    public WorkProduce() {
-        
-}
-}
-
-class WorkConsume implements Runnable {
-    public WorkConsume()
-}
-
-*/
