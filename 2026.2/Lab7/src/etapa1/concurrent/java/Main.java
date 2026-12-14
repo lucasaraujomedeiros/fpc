@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+
 public class Main {
     public static void main(String[] args) {
         if (args.length != 5) {
@@ -13,12 +15,14 @@ public class Main {
         
         Buffer buffer = new Buffer();
         
+        ArrayList<Thread> producers = new ArrayList<Thread>();
+
         for (int i = 1; i <= numProducers; i++) {
             Producer producer = new Producer(i, buffer, maxItemsPerProducer, producingTime);
             Thread thread = new Thread(producer);
+            producers.add(thread);
             thread.start();
-
-        }
+        }   
         
         for (int i = 1; i <= numConsumers; i++) {
             Consumer consumer = new Consumer(i, buffer, consumingTime);
@@ -26,6 +30,16 @@ public class Main {
             thread.start();
         }
 
-        
+        for (Thread t : producers) {
+            try{
+                t.join();
+            } catch (Exception e) {};
+        }
+
+        for (int i = 0; i < numConsumers; i++) {
+            try{
+                buffer.put(-1);
+            } catch (Exception e) {};
+        }
     }
 }
