@@ -1,0 +1,3 @@
+O código do main, consumidor e produtor são iguais para as duas soluções, só o código do buffer que é diferente.
+A checagem de condições é igual. A maior diferença, basicamente, é que no código usando ReentrantLock e Conditions temos que 
+bloquear e liberar o lock manualmente, enquanto o bloco Synchronized já faz isso automáticamente. Ambos tem o notifyAll também.  
