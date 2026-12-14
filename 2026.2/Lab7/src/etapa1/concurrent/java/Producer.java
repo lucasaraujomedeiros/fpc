@@ -12,15 +12,18 @@ class Producer {
     }
     
     public void produce() {
-        for (int i = 0; i < maxItems; i++) {
-            try {
-                Thread.sleep(sleepTime);
-                int item = (int) (Math.random() * 100);
-                System.out.println("Producer " + id + " produced item " + item);
-                buffer.put(item);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+        try {
+            
+            for (int i = 0; i < maxItems; i++) {
+                try {
+                    Thread.sleep(sleepTime);
+                    int item = (int) (Math.random() * 100);
+                    System.out.println("Producer " + id + " produced item " + item);
+                    buffer.put(item);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
-        }
+        } catch (Exception e) {}
     }
 }

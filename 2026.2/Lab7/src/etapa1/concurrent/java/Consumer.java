@@ -10,15 +10,18 @@ class Consumer {
     }
     
     public void process() {
-        while (true) {
-            int item = buffer.remove();
-            if (item == -1) break;
-            System.out.println("Consumer " + id + " consumed item " + item);
-            try {
-                Thread.sleep(sleepTime);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+        try {
+
+            while (true) {
+                int item = buffer.remove();
+                if (item == -1) break;
+                System.out.println("Consumer " + id + " consumed item " + item);
+                try {
+                    Thread.sleep(sleepTime);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
-        }
+        } catch (Exception e) {}
     }
 }
